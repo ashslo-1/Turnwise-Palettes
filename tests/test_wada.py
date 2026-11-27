@@ -114,5 +114,40 @@ class CliTest(unittest.TestCase):
         self.assertEqual(run("lint", str(out), "--palette", self.pal)[0], 0)
 
 
+class ScenesAndMcpTest(unittest.TestCase):
+    def test_scenes_use_every_plate_color(self):
+        import scenes
+        for cid in (1, 176, 271, 343):
+            svg = "".join(f(cid) for f in scenes.SCENES.values())
+            for c in wada.load_combos()[cid]:
+                self.assertIn(c["hex"], svg.lower(), (cid, c["name"]))
+
+    def test_pick_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = str(Path(d) / "p.html")
+            run("pick", "--ids", "1,2,3", "--out", out)
+            self.assertEqual(Path(out).read_text().count("<svg"), 9)
+
+    def test_mcp_roundtrip(self):
+        import subprocess
+        server = Path(wada.__file__).parent / "mcp_server.py"
+        with tempfile.TemporaryDirectory() as d:
+            msgs = [
+                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
+                    "name": "lock_palette", "arguments": {"id": 343, "project_dir": d}}},
+                {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {
+                    "name": "get_palette", "arguments": {"format": "chart", "project_dir": d}}},
+            ]
+            out = subprocess.run([sys.executable, str(server)], input="\n".join(map(json.dumps, msgs)),
+                                 capture_output=True, text=True, timeout=30).stdout.splitlines()
+            res = [json.loads(x) for x in out]
+            self.assertEqual(len(res), 4)
+            self.assertEqual(len(res[1]["result"]["tools"]), 8)
+            self.assertIn("#ae5224", res[3]["result"]["content"][0]["text"])
+
+
 if __name__ == "__main__":
     unittest.main()

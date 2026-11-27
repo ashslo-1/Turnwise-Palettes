@@ -63,10 +63,17 @@ airy, pastel, earthy, natural, fresh, elegant, luxury, professional, corporate, 
 cheerful, retro, vintage, tech, autumn, spring, summer, winter, zen, plus hue words such as
 teal, navy, rust, sage, pink, gold.
 
-Show the user **three** candidates. When you can render anything visual (an artifact, an
-HTML file, an image), show each one as swatches with names, ideally applied to a tiny
-sample of what they are making. Otherwise list name + hex. Then ask which one, or pick the
-best fit yourself if the user said to just choose.
+Show the user **three** candidates as pictures, not hex codes:
+
+```bash
+python3 <skill-dir>/scripts/wada.py pick --ids 343,271,176 --out wada-pick.html
+python3 <skill-dir>/scripts/wada.py preview 343 --scene living-room   # or coffee-shop, bathroom, all
+```
+
+`pick` writes a page with each candidate painted into a coffee shop, a living room and a
+bathroom, with a Choose button. `preview` writes the same rooms as SVG files you can show
+in an artifact, a doc or a chat. If you can't show files, list name + hex. Then ask which
+one, or pick the best fit yourself if the user said to just choose.
 
 If the user already knows a number ("use Wada 176"), skip straight to Step 2.
 If they want to browse everything: `wada.py gallery --out wada-gallery.html` writes a page
@@ -139,6 +146,13 @@ python3 <skill-dir>/scripts/wada.py apply old-deck.pptx     # writes old-deck.wa
 For .pptx/.docx/.xlsx it rewrites the Office theme colors and maps every explicit color to
 the nearest palette color; for text files it maps every hex. The original is untouched.
 Render or open the result and look at it before handing it over, then run `lint`.
+
+## Long builds and other agents
+
+For builds with many steps or several agents, read `references/agent-workflow.md`,
+or follow the short version: call `export` (or the MCP tool `get_palette`) at the start of
+every step instead of remembering colors, and `lint` (`check_colors`) at the end of every
+step. The MCP server is `scripts/mcp_server.py`.
 
 ## Changing the palette
 

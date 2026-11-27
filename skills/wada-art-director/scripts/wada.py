@@ -13,6 +13,8 @@ Commands
                         docx | video | chart | matplotlib | swatch-svg
   lint <paths...>       list colors in files that are not on the locked plate
   apply <file>          recolor an existing deck, document, sheet, SVG or CSS file
+  preview <id>          paint a combination into SVG rooms (coffee shop, living room, bathroom)
+  pick "<brief>"        HTML page to choose between 3 candidates, shown as rooms
   gallery               write an HTML page of all 348 combinations
 """
 from __future__ import annotations
@@ -824,6 +826,71 @@ def cmd_export(a):
         print(swatch_svg(p["combination"], combo))
 
 
+def _scenes():
+    sys.path.insert(0, str(HERE))
+    import scenes  # noqa: WPS433 (local module next to this file)
+    return scenes
+
+
+def cmd_preview(a):
+    sc = _scenes()
+    names = list(sc.SCENES) if a.scene == "all" else [a.scene]
+    for n in names:
+        out = Path(a.out_dir) / f"wada-{a.id}-{n}.svg"
+        out.write_text(sc.SCENES[n](a.id), encoding="utf-8")
+        print(f"Wrote {out}")
+
+
+def cmd_pick(a):
+    """Write an HTML page showing candidate combinations painted into rooms, so a person
+    can choose by looking instead of by reading hex codes."""
+    sc = _scenes()
+    if a.ids:
+        ids = [int(x) for x in a.ids.split(",")]
+    else:
+        ns = argparse.Namespace(brief=a.brief, n=a.n, size=a.size, include=None, seed=None, json=True)
+        import io
+        from contextlib import redirect_stdout
+        f = io.StringIO()
+        with redirect_stdout(f):
+            cmd_find(ns)
+        ids = [r["combination"] for r in json.loads(f.getvalue())]
+    combos = load_combos()
+    cols = []
+    for cid in ids:
+        combo = combos[cid]
+        sw = "".join(f'<span style="background:{c["hex"]}"><em>{html.escape(c["name"])}</em></span>' for c in combo)
+        rooms = "".join(f'<div class="room">{sc.SCENES[n](cid)}</div>' for n in sc.SCENES)
+        cols.append(f'<article><h2>No. {cid}</h2><p class="tags">{", ".join(tags(combo))}</p>'
+                    f'<div class="sw">{sw}</div>{rooms}'
+                    f'<button data-id="{cid}">Choose No. {cid}</button></article>')
+    page = PICK_TMPL.replace("{{cols}}", "".join(cols)).replace("{{brief}}", html.escape(a.brief or "")) \
+        .replace("{{n}}", str(len(ids)))
+    Path(a.out).write_text(page, encoding="utf-8")
+    print(f"Wrote {a.out} with combinations {', '.join(map(str, ids))}. Open it in a browser.")
+
+
+PICK_TMPL = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pick a Palette</title><style>
+:root{--bg:#f4efe6;--fg:#1d1b18;--mut:#6b655c}
+@media (prefers-color-scheme:dark){:root{--bg:#171512;--fg:#efe9df;--mut:#a29a8e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 Georgia,serif;padding:24px 16px}
+h1{font-weight:400;margin:0}p.lead{color:var(--mut);margin:4px 0 24px}
+main{display:grid;grid-template-columns:repeat({{n}},minmax(0,1fr));gap:24px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+h2{font-weight:400;margin:0}.tags{color:var(--mut);margin:2px 0 10px}
+.sw{display:flex;height:56px;border-radius:6px;overflow:hidden;margin-bottom:12px}
+.sw span{flex:1;position:relative}.sw em{position:absolute;left:6px;bottom:4px;font:11px Menlo,monospace;background:rgba(255,255,255,.8);color:#111;padding:1px 4px;border-radius:3px;font-style:normal}
+.room svg{width:100%;height:auto;display:block;border-radius:6px;margin-bottom:10px}
+button{font:inherit;width:100%;padding:12px;border-radius:8px;border:1px solid var(--fg);background:none;color:var(--fg);cursor:pointer}
+button.on{background:var(--fg);color:var(--bg)}
+</style></head><body><h1>Pick a palette</h1><p class="lead">{{brief}}</p><main>{{cols}}</main>
+<script>document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('button').forEach(x=>{x.classList.remove('on');x.textContent='Choose No. '+x.dataset.id});
+b.classList.add('on');const t='lock '+b.dataset.id;try{navigator.clipboard.writeText(t)}catch(e){}
+b.textContent='Chosen. Tell Claude: "'+t+'"'});</script></body></html>"""
+
+
 def cmd_gallery(a):
     combos = load_combos()
     cards = []
@@ -917,6 +984,20 @@ def main(argv=None):
     ap_.add_argument("--out")
     ap_.add_argument("--palette")
     ap_.set_defaults(fn=cmd_apply)
+
+    pv = sub.add_parser("preview", help="paint a combination into SVG rooms")
+    pv.add_argument("id", type=int)
+    pv.add_argument("--scene", default="all", choices=["all", "coffee-shop", "living-room", "bathroom"])
+    pv.add_argument("--out-dir", default=".")
+    pv.set_defaults(fn=cmd_preview)
+
+    pk = sub.add_parser("pick", help="HTML page to choose between candidates, shown as rooms")
+    pk.add_argument("brief", nargs="?", default="")
+    pk.add_argument("--ids", help="comma-separated combination numbers instead of a brief")
+    pk.add_argument("--n", type=int, default=3)
+    pk.add_argument("--size", type=int, choices=[2, 3, 4])
+    pk.add_argument("--out", default="wada-pick.html")
+    pk.set_defaults(fn=cmd_pick)
 
     g = sub.add_parser("gallery", help="write an HTML page of all combinations")
     g.add_argument("--out", default="wada-gallery.html")
