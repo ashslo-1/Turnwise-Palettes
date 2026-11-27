@@ -18,7 +18,7 @@ websites, ads, slide decks, documents, charts and videos.
 ## Install
 
 **Claude app:** download
-[`wada-art-director.zip`](https://github.com/ashslo-1/Turnwise-Palettes/releases/latest/download/wada-art-director.zip),
+[`wada-art-director.zip`](https://github.com/ashslo-1/Turnwise-Palettes/raw/main/wada-art-director.zip),
 then in Claude open **Settings**, find **Skills**, and upload it.
 
 **Claude Code:**
