@@ -1,0 +1,116 @@
+{
+  "$schema": "wada-art-director/palette@1",
+  "combination": 343,
+  "mode": "light",
+  "plate": [
+    {
+      "name": "Burnt Sienna",
+      "hex": "#ae5224",
+      "rgb": [
+        174,
+        82,
+        36
+      ],
+      "cmyk": [
+        22,
+        76,
+        100,
+        15
+      ]
+    },
+    {
+      "name": "Ivory Buff",
+      "hex": "#ebd3a2",
+      "rgb": [
+        235,
+        211,
+        162
+      ],
+      "cmyk": [
+        8,
+        15,
+        40,
+        0
+      ]
+    },
+    {
+      "name": "Deep Grayish Olive",
+      "hex": "#635a3a",
+      "rgb": [
+        99,
+        90,
+        58
+      ],
+      "cmyk": [
+        50,
+        48,
+        78,
+        37
+      ]
+    },
+    {
+      "name": "Vandar Poel's Blue",
+      "hex": "#064f6e",
+      "rgb": [
+        6,
+        79,
+        110
+      ],
+      "cmyk": [
+        100,
+        73,
+        43,
+        10
+      ]
+    }
+  ],
+  "roles": {
+    "background": "#f9f1e0",
+    "surface": "#ede5d5",
+    "text": "#012333",
+    "muted_text": "#596f7d",
+    "border": "#dcd0b7",
+    "primary": "#ae5224",
+    "on_primary": "#ffffff",
+    "accent": "#064f6e",
+    "cta": "#ae5224",
+    "on_cta": "#ffffff"
+  },
+  "roles_dark": {
+    "background": "#001929",
+    "surface": "#0c2838",
+    "text": "#f4ead7",
+    "muted_text": "#868074",
+    "border": "#00324d",
+    "primary": "#ae5224",
+    "on_primary": "#ffffff",
+    "accent": "#064f6e",
+    "cta": "#ae5224",
+    "on_cta": "#ffffff"
+  },
+  "chart": [
+    "#ae5224",
+    "#064f6e",
+    "#cab383",
+    "#635a3a"
+  ],
+  "proportions": {
+    "background_and_surface": 60,
+    "text_and_secondary": 30,
+    "accent": 10
+  },
+  "contrast": {
+    "text_on_background": 14.49,
+    "muted_on_background": 4.68,
+    "primary_on_background": 4.63,
+    "on_primary": 5.21
+  },
+  "rules": [
+    "Use only colors in plate, roles, roles_dark and chart.",
+    "One accent color per view. Primary is for the single most important action.",
+    "No gradients between plate colors unless asked. No outside hues.",
+    "Keep roughly 60 / 30 / 10: background, text and secondary, accent."
+  ],
+  "notes": [],
+  "credit": "Palette: Sanzo Wada, \"A Dictionary of Color Combinations\" (Seigensha), combination 343. Data: Dain Blodorn Kim & Matt DesLauriers (MIT)."
+}

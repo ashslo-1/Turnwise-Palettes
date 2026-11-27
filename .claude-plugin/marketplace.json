@@ -1,0 +1,17 @@
+{
+  "name": "wada-art-director",
+  "owner": { "name": "ashslo-1" },
+  "metadata": { "description": "Sanzo Wada palettes, picked once and applied everywhere." },
+  "plugins": [
+    {
+      "name": "wada-art-director",
+      "source": "./",
+      "description": "Pick a palette from Sanzo Wada's A Dictionary of Color Combinations and keep websites, ads, decks, documents, charts and videos on it.",
+      "license": "MIT",
+      "keywords": ["color", "palette", "design", "sanzo-wada", "branding"],
+      "category": "design",
+      "strict": false,
+      "skills": ["./skills/wada-art-director"]
+    }
+  ]
+}
