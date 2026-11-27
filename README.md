@@ -18,14 +18,14 @@ websites, ads, slide decks, documents, charts and videos.
 ## Install
 
 **Claude app:** download
-[`wada-art-director.zip`](https://github.com/ashslo-1/wada-art-director/releases/latest/download/wada-art-director.zip),
+[`wada-art-director.zip`](https://github.com/ashslo-1/Turnwise-Palettes/releases/latest/download/wada-art-director.zip),
 then in Claude open **Settings**, find **Skills**, and upload it.
 
 **Claude Code:**
 
 ```
-/plugin marketplace add ashslo-1/wada-art-director
-/plugin install wada-art-director@wada-art-director
+/plugin marketplace add ashslo-1/Turnwise-Palettes
+/plugin install wada-art-director@turnwise-palettes
 ```
 
 This also connects the MCP server and turns on the automatic palette check after every
@@ -34,7 +34,7 @@ file edit.
 **Other agents** that read `SKILL.md` files:
 
 ```
-npx skills add ashslo-1/wada-art-director
+npx skills add ashslo-1/Turnwise-Palettes
 ```
 
 Nothing else to install. It runs on Python 3, which Claude already has.
