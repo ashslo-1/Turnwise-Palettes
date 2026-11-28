@@ -667,7 +667,13 @@ def remap_text(text, allowed, cache, pattern, fmt):
         if h in allowed:
             return m.group(0)
         if h not in cache:
-            cache[h] = nearest(allowed, h)[0]
+            pool = allowed
+            if lch(h)[1] >= 0.04:
+                # A colored source should land on a colored palette entry, not on a
+                # derived gray (navy -> muted gray-green looks dead).
+                colored = {c for c in allowed if lch(c)[1] >= 0.03}
+                pool = colored or allowed
+            cache[h] = nearest(pool, h)[0]
         return m.group(0).replace(raw, fmt(cache[h]))
     return pattern.sub(sub, text)
 
