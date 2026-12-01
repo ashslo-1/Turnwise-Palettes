@@ -8,7 +8,7 @@ import zipfile
 from contextlib import redirect_stdout
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "wada-art-director" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "turnwise-art-director" / "scripts"))
 import wada  # noqa: E402
 
 
@@ -147,6 +147,26 @@ class ScenesAndMcpTest(unittest.TestCase):
             self.assertEqual(len(res), 4)
             self.assertEqual(len(res[1]["result"]["tools"]), 8)
             self.assertIn("#ae5224", res[3]["result"]["content"][0]["text"])
+
+
+class ZipTest(unittest.TestCase):
+    """The zip in the repo root is what Claude app users upload. Keep it in step with the folder."""
+
+    def test_zip_matches_skill_folder(self):
+        root = Path(__file__).resolve().parents[1]
+        skill = root / "skills" / "turnwise-art-director"
+        on_disk = {
+            "turnwise-art-director/" + p.relative_to(skill).as_posix(): p.read_bytes()
+            for p in skill.rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"
+        }
+        with zipfile.ZipFile(root / "turnwise-art-director.zip") as z:
+            in_zip = {n: z.read(n) for n in z.namelist() if not n.endswith("/")}
+        hint = ("Rebuild it: cd skills && rm -f ../turnwise-art-director.zip && "
+                "zip -r -X ../turnwise-art-director.zip turnwise-art-director -x '*__pycache__*'")
+        self.assertEqual(sorted(in_zip), sorted(on_disk), hint)
+        for name, data in on_disk.items():
+            self.assertEqual(in_zip[name], data, f"{name} differs. {hint}")
 
 
 if __name__ == "__main__":

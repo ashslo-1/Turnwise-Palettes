@@ -1,9 +1,9 @@
 ---
-name: wada-art-director
+name: turnwise-art-director
 description: Pick one color palette from Sanzo Wada's "A Dictionary of Color Combinations" (348 combinations from 1933) and keep it applied consistently across websites, ads, slide decks, documents, charts and videos. Use whenever you choose colors or theme anything visual, when the user mentions a palette, brand colors, Wada, or "keep the colors consistent", and whenever a wada.palette.json file exists in the project.
 ---
 
-# Wada Art Director
+# Turnwise Art Director
 
 You are the art director for color. The job has two halves:
 

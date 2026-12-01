@@ -1,6 +1,6 @@
 # Third-party notices
 
-`skills/wada-art-director/data/colors.json` comes from
+`skills/turnwise-art-director/data/colors.json` comes from
 [mattdesl/dictionary-of-colour-combinations](https://github.com/mattdesl/dictionary-of-colour-combinations),
 which is derived from [dblodorn/sanzo-wada](https://github.com/dblodorn/sanzo-wada).
 Both are MIT licensed:

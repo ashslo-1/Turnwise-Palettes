@@ -1,43 +1,51 @@
-# Wada Art Director
+# Turnwise Art Director
 
 A free Claude skill that picks a color palette from Sanzo Wada's
-*A Dictionary of Color Combinations* (1933) and keeps everything Claude makes on it:
-websites, ads, slide decks, documents, charts and videos.
+*A Dictionary of Color Combinations* (1933) and keeps everything Claude makes on that
+palette: websites, slide decks, ads, documents, charts and videos.
 
-![Three Wada palettes painted into a coffee shop, a living room and a bathroom](examples/hero.png)
+<p align="center">
+  <img src="assets/demo.webp" width="800"
+       alt="Three files Claude made in mismatched colors. Claude picks a Wada palette for a coffee shop, and the slides and charts switch to it.">
+</p>
 
-## How it works
-
-1. **Choose.** Describe the mood or the business, or give your brand colors. Claude shows
-   three palettes from the book, painted into rooms so you can see them.
-2. **Lock.** Your pick is saved to one small file, `wada.palette.json`.
-3. **Build.** Every site, ad, deck, doc and video Claude makes reads that file. Text and
-   buttons are adjusted to stay readable.
-4. **Check.** Claude checks its work for colors that aren't on the palette and fixes them.
+<p align="center"><sub>The colors in this video are Wada No. 328, locked with the skill.</sub></p>
 
 ## Install
 
-**Claude app:** download
-[`wada-art-director.zip`](https://github.com/ashslo-1/Turnwise-Palettes/raw/main/wada-art-director.zip),
-then in Claude open **Settings**, find **Skills**, and upload it.
-
-**Claude Code:**
+**Claude Code**
 
 ```
 /plugin marketplace add ashslo-1/Turnwise-Palettes
-/plugin install wada-art-director@turnwise-palettes
+/plugin install turnwise-art-director@turnwise-palettes
 ```
 
-This also connects the MCP server and turns on the automatic palette check after every
-file edit.
+This adds the skill, an MCP server with eight palette tools, and a check that runs after
+every file Claude writes or edits.
 
-**Other agents** that read `SKILL.md` files:
+**Claude app** (web and desktop)
+
+Download [`turnwise-art-director.zip`](https://github.com/ashslo-1/Turnwise-Palettes/raw/main/turnwise-art-director.zip),
+open **Settings**, find **Skills**, and upload the zip.
+
+**Other agents** that read `SKILL.md` files
 
 ```
 npx skills add ashslo-1/Turnwise-Palettes
 ```
 
-Nothing else to install. It runs on Python 3, which Claude already has.
+It needs Python 3 and nothing else.
+
+## How it works
+
+![Three Wada palettes painted into a coffee shop, a living room and a bathroom](assets/hero.png)
+
+1. Describe the mood or the business, or give your brand colors. Claude shows you three
+   palettes from the book, painted into rooms.
+2. Pick one. Claude saves it to `wada.palette.json` in your project.
+3. Every site, deck, ad, doc and video Claude makes after that reads the file. Text and
+   button colors are adjusted so they stay readable.
+4. Claude checks its files for colors that aren't on the palette and fixes them.
 
 ## Things to ask
 
@@ -45,25 +53,38 @@ Nothing else to install. It runs on Python 3, which Claude already has.
 - "Our brand colors are #2a9d8f and #e76f51. Which Wada palettes fit?"
 - "Show me three options as rooms."
 - "Lock in 343."
-- "Make a 10-slide deck from these notes." / "Build the landing page." / "Make three
-  Instagram ads." / "Write the report as a Word doc."
+- "Make a 10-slide deck from these notes."
+- "Build the landing page."
+- "Make three Instagram ads."
+- "Write the report as a Word doc."
 - "Put this old deck on our palette." (attach a .pptx or .docx)
 - "Check the site for off-palette colors."
 
-To browse all 348 combinations, open [`examples/gallery.html`](examples/gallery.html).
+[Browse all 348 combinations](https://ashslo-1.github.io/Turnwise-Palettes/examples/gallery.html)
+
+## What's in the repo
+
+```
+skills/turnwise-art-director/     the skill: SKILL.md, references, scripts, color data
+.claude-plugin/marketplace.json   Claude Code plugin: skill, MCP server, palette check
+turnwise-art-director.zip         the skill folder, zipped for the Claude app
+examples/                         gallery of all 348, a sample picker, a locked palette file
+assets/                           images for this page
+tests/                            python3 -m unittest discover tests
+```
 
 ## For agents and long builds
 
-The palette file is plain JSON, so any agent can read it. The repo includes an MCP server
-with eight tools (`find_palettes`, `match_brand_colors`, `preview_palette`, `make_picker`,
-`lock_palette`, `get_palette`, `check_colors`, `recolor_file`). See
-[docs/agent-workflow.md](docs/agent-workflow.md) for how to use it across a long,
-multi-agent build.
+The palette file is plain JSON, so any agent can read it. The MCP server has eight tools:
+`find_palettes`, `match_brand_colors`, `preview_palette`, `make_picker`, `lock_palette`,
+`get_palette`, `check_colors` and `recolor_file`.
+[agent-workflow.md](skills/turnwise-art-director/references/agent-workflow.md) shows how
+to keep several agents on one palette across a long build.
 
 Command line:
 
 ```bash
-S=skills/wada-art-director/scripts
+S=skills/turnwise-art-director/scripts
 python3 $S/wada.py find "coffee warm retro"
 python3 $S/wada.py match "#2a9d8f"
 python3 $S/wada.py pick --ids 343,271,176
@@ -73,19 +94,17 @@ python3 $S/wada.py apply old-deck.pptx
 python3 $S/wada.py lint ./site
 ```
 
-Tests: `python3 -m unittest discover tests`
-
 ## Credits
 
-- **Sanzo Wada** (1883–1967) made the color combinations. *A Dictionary of Color
+- Sanzo Wada (1883 to 1967) made the color combinations. *A Dictionary of Color
   Combinations* is published by [Seigensha](https://www.seigensha.com/).
-- **Dain Blodorn Kim** built [sanzo-wada.dmbk.io](https://sanzo-wada.dmbk.io/) and compiled
+- Dain Blodorn Kim built [sanzo-wada.dmbk.io](https://sanzo-wada.dmbk.io/) and compiled
   the original dataset ([dblodorn/sanzo-wada](https://github.com/dblodorn/sanzo-wada), MIT).
-- **Matt DesLauriers** cleaned and packaged it as
+- Matt DesLauriers cleaned and packaged it as
   [dictionary-of-colour-combinations](https://github.com/mattdesl/dictionary-of-colour-combinations) (MIT).
 
 License texts are in [NOTICE.md](NOTICE.md). Not affiliated with Seigensha or the Wada estate.
 
 ## License
 
-MIT
+[MIT](LICENSE)

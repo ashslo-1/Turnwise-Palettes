@@ -1,4 +1,4 @@
-# Using Wada Art Director in long, multi-step builds
+# Using Turnwise Art Director in long, multi-step builds
 
 A long build is anything Claude (or several agents) works on over many steps: a website
 with dozens of pages, a campaign with 30 ads, a 40-slide deck, a video with many scenes.
@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 path/to/wada-art-director/scripts/wada.py lint src public --allow-neutrals
+      - run: python3 path/to/turnwise-art-director/scripts/wada.py lint src public --allow-neutrals
 ```
 
 ## 4. Changing the palette mid-build
@@ -80,7 +80,7 @@ Claude Code: installing the plugin connects it. Anything else that speaks MCP
   "mcpServers": {
     "wada": {
       "command": "python3",
-      "args": ["/path/to/wada-art-director/skills/wada-art-director/scripts/mcp_server.py"]
+      "args": ["/path/to/Turnwise-Palettes/skills/turnwise-art-director/scripts/mcp_server.py"]
     }
   }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wada Art Director MCP server (stdio, standard library only).
+"""Turnwise Art Director MCP server (stdio, standard library only).
 
 Gives any MCP-capable agent the same palette tools as the skill, so several agents in a
 long build (site builder, ad generator, deck maker, video renderer) all read and check
@@ -145,7 +145,7 @@ def handle(msg):
         return {"jsonrpc": "2.0", "id": mid, "result": {
             "protocolVersion": msg.get("params", {}).get("protocolVersion", PROTOCOL),
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "wada-art-director", "version": "1.0.0"},
+            "serverInfo": {"name": "turnwise-art-director", "version": "1.0.0"},
             "instructions": "Palette tools for Sanzo Wada's A Dictionary of Color Combinations. "
                             "Flow: find_palettes or match_brand_colors -> make_picker / "
                             "preview_palette for the person -> lock_palette -> get_palette at the "
