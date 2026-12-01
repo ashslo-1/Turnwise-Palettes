@@ -34,7 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data" / "colors.json"
 DEFAULT_FILE = "wada.palette.json"
-SCHEMA = "wada-art-director/palette@1"
+SCHEMA = "turnwise-art-director/palette@1"
 CREDIT = ('Palette: Sanzo Wada, "A Dictionary of Color Combinations" '
           "(Seigensha), combination {id}. Data: Dain Blodorn Kim & Matt DesLauriers (MIT).")
 
