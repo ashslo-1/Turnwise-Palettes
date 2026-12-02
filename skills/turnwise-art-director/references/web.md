@@ -15,6 +15,7 @@
    | `--primary` | `--wada-primary` |
    | `--primary-foreground` | `--wada-on-primary` |
    | `--accent`, `--secondary` | `--wada-accent` |
+   | `--accent-foreground`, `--secondary-foreground` | `--wada-on-accent` |
    | `--border`, `--input` | `--wada-border` |
    | `--ring` | `--wada-primary` |
 

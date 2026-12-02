@@ -94,8 +94,12 @@ cannot write files, print the JSON and tell the user to keep it with the project
 The file holds:
 - `plate`: the book's colors, untouched (name, hex, RGB, CMYK)
 - `roles`: background, surface, text, muted_text, border, primary, on_primary, accent,
-  cta, on_cta (contrast-checked, WCAG AA or better)
+  on_accent, accent_text, cta, on_cta
 - `roles_dark` / `roles_light`: the same roles for the other mode
+- `pairs`: every text-on-fill pair with its measured ratio and what it is safe for
+  ("all text" means 4.5:1 or better)
+- `components`: which roles to use for common components (card, input, badge, table
+  header, toast ...)
 - `chart`: categorical series colors
 - `rules`, `contrast`, `credit`
 
@@ -116,6 +120,22 @@ Read the matching reference before you build, and use the matching export:
 | Video, motion, Remotion, thumbnails | `references/video.md` | `wada.py export video` |
 | Charts and data viz | `references/charts.md` | `wada.py export chart` or `export matplotlib` |
 
+### Color by role, never by swatch
+
+Design with role names, not hex codes and not plate colors. In code, reference the role
+variables (`var(--wada-surface)`, `bg-surface`), never a raw hex. This is what keeps
+screen 40 consistent with screen 1.
+
+- **Text** is always `text`, `muted_text`, `accent_text`, `on_primary`, `on_cta` or
+  `on_accent`, and only on the fill it is paired with in `pairs`. Never put a plate color
+  on another plate color as text because both are "on palette": that pair may be
+  unreadable.
+- **A component you invent** (a pricing toggle, a stepper, a cookie banner) takes the
+  roles of the closest entry in `components`. A banner is a panel; a toggle is a
+  secondary button with a primary "on" state. Do not pick new colors for it.
+- **Body text needs 4.5:1** against its background. `pairs` marked "large text only"
+  are for headings 18px+ (or 14px bold) and nothing smaller.
+
 Rules for every medium:
 - Only colors from `wada.palette.json`. No outside hues, no default grays, no Tailwind
   indigo. Pure white or black only if the palette's own roles include them.
@@ -131,7 +151,9 @@ python3 <skill-dir>/scripts/wada.py lint ./site ./slides.pptx ./report.docx
 ```
 
 It reads CSS, HTML, JS/TS, SVG, JSON and the XML inside .pptx/.docx/.xlsx files and lists
-any color that is not on the plate, with the nearest allowed color. Fix every line it
+any color that is not on the plate, with the nearest allowed color. In CSS, HTML and SVG
+it also checks every rule or inline style that sets both a text color and a background
+(including through `var(--...)`) and lists pairs below 4.5:1. Fix every line it
 reports (or explain why one is intentional, such as a third-party logo), then run it again.
 
 ## Recoloring files the user already has

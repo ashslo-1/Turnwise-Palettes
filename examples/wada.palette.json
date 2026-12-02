@@ -2,6 +2,7 @@
   "$schema": "turnwise-art-director/palette@1",
   "combination": 343,
   "mode": "light",
+  "brand": null,
   "plate": [
     {
       "name": "Burnt Sienna",
@@ -68,11 +69,13 @@
     "background": "#f9f1e0",
     "surface": "#ede5d5",
     "text": "#012333",
-    "muted_text": "#596f7d",
+    "muted_text": "#536977",
     "border": "#dcd0b7",
     "primary": "#ae5224",
     "on_primary": "#ffffff",
     "accent": "#064f6e",
+    "on_accent": "#ffffff",
+    "accent_text": "#064f6e",
     "cta": "#ae5224",
     "on_cta": "#ffffff"
   },
@@ -80,11 +83,13 @@
     "background": "#001929",
     "surface": "#0c2838",
     "text": "#f4ead7",
-    "muted_text": "#868074",
+    "muted_text": "#928c80",
     "border": "#00324d",
     "primary": "#ae5224",
     "on_primary": "#ffffff",
     "accent": "#064f6e",
+    "on_accent": "#ffffff",
+    "accent_text": "#5895b8",
     "cta": "#ae5224",
     "on_cta": "#ffffff"
   },
@@ -101,15 +106,130 @@
   },
   "contrast": {
     "text_on_background": 14.49,
-    "muted_on_background": 4.68,
+    "muted_on_background": 5.11,
     "primary_on_background": 4.63,
     "on_primary": 5.21
+  },
+  "pairs": [
+    {
+      "text": "text",
+      "on": "background",
+      "ratio": 14.49,
+      "ok_for": "all text"
+    },
+    {
+      "text": "text",
+      "on": "surface",
+      "ratio": 13.0,
+      "ok_for": "all text"
+    },
+    {
+      "text": "muted_text",
+      "on": "background",
+      "ratio": 5.11,
+      "ok_for": "all text"
+    },
+    {
+      "text": "muted_text",
+      "on": "surface",
+      "ratio": 4.59,
+      "ok_for": "all text"
+    },
+    {
+      "text": "accent_text",
+      "on": "background",
+      "ratio": 7.95,
+      "ok_for": "all text"
+    },
+    {
+      "text": "accent_text",
+      "on": "surface",
+      "ratio": 7.13,
+      "ok_for": "all text"
+    },
+    {
+      "text": "on_primary",
+      "on": "primary",
+      "ratio": 5.21,
+      "ok_for": "all text"
+    },
+    {
+      "text": "on_cta",
+      "on": "cta",
+      "ratio": 5.21,
+      "ok_for": "all text"
+    },
+    {
+      "text": "on_accent",
+      "on": "accent",
+      "ratio": 8.93,
+      "ok_for": "all text"
+    }
+  ],
+  "components": {
+    "page": {
+      "fill": "background",
+      "text": "text"
+    },
+    "card / panel / modal / popover / dropdown / sidebar": {
+      "fill": "surface",
+      "text": "text",
+      "border": "border"
+    },
+    "secondary text / captions / timestamps / placeholders": {
+      "text": "muted_text"
+    },
+    "input / select / textarea": {
+      "fill": "background",
+      "text": "text",
+      "border": "border",
+      "focus": "primary"
+    },
+    "primary button / main CTA (one per view)": {
+      "fill": "primary",
+      "text": "on_primary"
+    },
+    "secondary button": {
+      "fill": "surface",
+      "text": "text",
+      "border": "border"
+    },
+    "link / eyebrow label / small highlight text": {
+      "text": "accent_text"
+    },
+    "badge / tag / chip / highlight block": {
+      "fill": "accent",
+      "text": "on_accent"
+    },
+    "table header": {
+      "fill": "surface",
+      "text": "text",
+      "border": "border"
+    },
+    "nav bar / footer / hero band": {
+      "fill": "surface or primary",
+      "text": "text or on_primary"
+    },
+    "divider / outline": {
+      "border": "border"
+    },
+    "disabled": {
+      "fill": "surface",
+      "text": "muted_text"
+    },
+    "toast / tooltip": {
+      "fill": "text",
+      "text": "background"
+    }
   },
   "rules": [
     "Use only colors in plate, roles, roles_dark and chart.",
     "One accent color per view. Primary is for the single most important action.",
     "No gradients between plate colors unless asked. No outside hues.",
-    "Keep roughly 60 / 30 / 10: background, text and secondary, accent."
+    "Keep roughly 60 / 30 / 10: background, text and secondary, accent.",
+    "Color by role, not by swatch: every fill and text color comes from roles.",
+    "Text only in the pairs listed under pairs marked 'all text' (4.5:1 or better).",
+    "A component not listed under components takes the nearest listed one's roles."
   ],
   "notes": [],
   "credit": "Palette: Sanzo Wada, \"A Dictionary of Color Combinations\" (Seigensha), combination 343. Data: Dain Blodorn Kim & Matt DesLauriers (MIT)."

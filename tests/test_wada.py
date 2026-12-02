@@ -38,6 +38,9 @@ class RolesTest(unittest.TestCase):
                     self.assertGreaterEqual(wada.contrast(r["muted_text"], r["background"]), 4.5)
                     self.assertGreaterEqual(wada.contrast(r["primary"], r["background"]), 3.0)
                     self.assertGreaterEqual(wada.contrast(r["on_primary"], r["primary"]), 4.5)
+                    for fg in ("text", "muted_text", "accent_text"):
+                        for bg in ("background", "surface"):
+                            self.assertGreaterEqual(wada.contrast(r[fg], r[bg]), 4.5, (fg, bg))
                     self.assertTrue(p["chart"])
 
 
@@ -75,6 +78,25 @@ class CliTest(unittest.TestCase):
         p = json.loads(Path(out).read_text())
         self.assertEqual(p["roles"]["primary"], "#2a9d8f")
         self.assertEqual(p["brand"], "#2a9d8f")
+
+    def test_palette_has_role_pairs_and_component_recipes(self):
+        p = json.loads(Path(self.pal).read_text())
+        pairs = {(x["text"], x["on"]): x for x in p["pairs"]}
+        self.assertEqual(pairs[("text", "background")]["ok_for"], "all text")
+        self.assertIn("card / panel / modal / popover / dropdown / sidebar", p["components"])
+
+    def test_lint_flags_low_contrast_pair_even_with_palette_colors(self):
+        p = json.loads(Path(self.pal).read_text())
+        r = p["roles"]
+        css = self.path / "low.css"
+        # Both colors are on the palette, but muted text on the primary fill is unreadable.
+        css.write_text(f":root{{--x:{r['primary']}}}\n.badge {{ color: {r['accent']}; background: var(--x); }}\n"
+                       f".ok {{ color: var(--wada-text); background-color: var(--wada-background); }}")
+        rc, out = run("lint", str(css), "--palette", self.pal)
+        if wada.contrast(r["accent"], r["primary"]) < 4.5:
+            self.assertEqual(rc, 1)
+            self.assertIn(".badge", out)
+        self.assertNotIn(".ok", out)
 
     def test_exports(self):
         for fmt in ("css", "tailwind", "json", "pptx", "docx", "video", "chart",

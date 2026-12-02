@@ -73,7 +73,7 @@ TOOLS = [
          **DIR}}},
     {"name": "check_colors",
      "description": "List colors in files or folders that are not on the locked palette (CSS, HTML, "
-                    "JS/TS, SVG, JSON, .pptx, .docx, .xlsx). Run before finishing any step.",
+                    "JS/TS, SVG, JSON, .pptx, .docx, .xlsx), and text/background pairs in CSS/HTML/SVG below 4.5:1. Run before finishing any step.",
      "inputSchema": {"type": "object", "properties": {
          "paths": {"type": "array", "items": {"type": "string"}},
          "allow_neutrals": {"type": "boolean", "default": False}, **DIR}, "required": ["paths"]}},
