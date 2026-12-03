@@ -36,8 +36,24 @@ class RolesTest(unittest.TestCase):
                 with self.subTest(cid=cid, mode=mode):
                     self.assertGreaterEqual(wada.contrast(r["text"], r["background"]), 7.0)
                     self.assertGreaterEqual(wada.contrast(r["muted_text"], r["background"]), 4.5)
-                    self.assertGreaterEqual(wada.contrast(r["primary"], r["background"]), 3.0)
+                    # Wada colors are used exactly as printed: primary and accent are plate colors.
+                    plate = {c["hex"] for c in p["plate"]}
+                    self.assertIn(r["primary"], plate)
+                    self.assertIn(r["accent"], plate)
+                    self.assertGreaterEqual(wada.contrast(r["on_accent"], r["accent"]), 4.5)
+                    # Nothing is forbidden: every plate color has readable ink, and every
+                    # other plate color is offered as a headline color on it.
+                    for fill, rule in p["text_on"].items():
+                        self.assertGreaterEqual(wada.contrast(rule["ink"], fill), 4.5, fill)
+                        for h in rule["headline"]:
+                            self.assertGreaterEqual(h["ratio"], 3.0, (fill, h))
+                    for c in p["plate"]:
+                        self.assertIn(c["hex"], p["text_on"])
+                        self.assertEqual(len(p["text_on"][c["hex"]]["headline"]), len(plate) - 1)
                     self.assertGreaterEqual(wada.contrast(r["on_primary"], r["primary"]), 4.5)
+                    for fg in ("text", "muted_text", "accent_text"):
+                        for bg in ("background", "surface"):
+                            self.assertGreaterEqual(wada.contrast(r[fg], r[bg]), 4.5, (fg, bg))
                     self.assertTrue(p["chart"])
 
 
@@ -75,6 +91,33 @@ class CliTest(unittest.TestCase):
         p = json.loads(Path(out).read_text())
         self.assertEqual(p["roles"]["primary"], "#2a9d8f")
         self.assertEqual(p["brand"], "#2a9d8f")
+
+    def test_every_palette_is_suggestible(self):
+        """Readability must never filter palettes out of suggestions."""
+        seen = set()
+        for words in ("", "warm", "cool", "bold", "muted", "dark", "light", "pastel"):
+            rc, out = run("find", words, "--n", "348", "--json")
+            seen |= {r["combination"] for r in json.loads(out)}
+        self.assertEqual(seen, set(range(1, 349)))
+
+    def test_palette_has_role_pairs_and_component_recipes(self):
+        p = json.loads(Path(self.pal).read_text())
+        pairs = {(x["text"], x["on"]): x for x in p["pairs"]}
+        self.assertEqual(pairs[("text", "background")]["ok_for"], "all text")
+        self.assertIn("card / panel / modal / popover / dropdown / sidebar", p["components"])
+
+    def test_lint_flags_low_contrast_pair_even_with_palette_colors(self):
+        p = json.loads(Path(self.pal).read_text())
+        r = p["roles"]
+        css = self.path / "low.css"
+        # Both colors are on the palette, but muted text on the primary fill is unreadable.
+        css.write_text(f":root{{--x:{r['primary']}}}\n.badge {{ color: {r['accent']}; background: var(--x); }}\n"
+                       f".ok {{ color: var(--wada-text); background-color: var(--wada-background); }}")
+        rc, out = run("lint", str(css), "--palette", self.pal)
+        if wada.contrast(r["accent"], r["primary"]) < 4.5:
+            self.assertEqual(rc, 1)
+            self.assertIn(".badge", out)
+        self.assertNotIn(".ok", out)
 
     def test_exports(self):
         for fmt in ("css", "tailwind", "json", "pptx", "docx", "video", "chart",

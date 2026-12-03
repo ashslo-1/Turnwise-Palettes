@@ -94,14 +94,21 @@ cannot write files, print the JSON and tell the user to keep it with the project
 The file holds:
 - `plate`: the book's colors, untouched (name, hex, RGB, CMYK)
 - `roles`: background, surface, text, muted_text, border, primary, on_primary, accent,
-  cta, on_cta (contrast-checked, WCAG AA or better)
+  on_accent, accent_text, cta, on_cta
 - `roles_dark` / `roles_light`: the same roles for the other mode
+- `text_on`: for every plate color (and the background and surface), the text that reads
+  on it: `ink` for body text, `headline` colors for large type, `small_colored_text` for
+  colored labels and links
+- `pairs`: the role text pairs with their measured ratios
+- `components`: which roles to use for common components (card, input, badge, table
+  header, toast ...)
 - `chart`: categorical series colors
 - `rules`, `contrast`, `credit`
 
-The roles are the plate's own colors. Neutrals (background, text) are the plate's lightest
-and darkest colors pushed toward white or black, so the whole design stays in one color
-family. If a plate color had to be darkened for legibility, `notes` says so.
+Plate colors are never changed or ruled out. `primary` and `accent` are plate colors
+exactly as printed. The only derived colors are text (tinted from the plate's own darkest
+or lightest color) and the page background and surface, so the whole design stays in one
+color family.
 
 ## Step 3: Apply to the medium
 
@@ -115,6 +122,27 @@ Read the matching reference before you build, and use the matching export:
 | Documents, reports, PDFs | `references/docs.md` | `wada.py export docx` |
 | Video, motion, Remotion, thumbnails | `references/video.md` | `wada.py export video` |
 | Charts and data viz | `references/charts.md` | `wada.py export chart` or `export matplotlib` |
+
+### Color by role, never by swatch
+
+Design with role names, not hex codes and not plate colors. In code, reference the role
+variables (`var(--wada-surface)`, `bg-surface`), never a raw hex. This is what keeps
+screen 40 consistent with screen 1.
+
+- **Every Wada color can go anywhere as a fill**: backgrounds, sections, cards, buttons,
+  shapes, illustrations, exactly as printed. Never skip a plate color because text on it
+  is hard to read; fix the text instead.
+- **Text on a fill comes from `text_on[fill]`.** Body text uses `ink`. Big headlines and
+  labels can use a `headline` color: entries with `as_printed: true` are the book's color
+  untouched, the others are the same hue shifted just enough to read. Small colored text
+  (links, eyebrows) uses `small_colored_text`. On role fills use the role pairs:
+  `text` / `muted_text` on background and surface, `on_primary` on primary, `on_accent`
+  on accent.
+- **A component you invent** (a pricing toggle, a stepper, a cookie banner) takes the
+  roles of the closest entry in `components`. A banner is a panel; a toggle is a
+  secondary button with a primary "on" state. Do not pick new colors for it.
+- **Body text needs 4.5:1** against its fill and headlines 18px+ (or 14px bold) need 3:1.
+  `text_on` already meets both; you never have to compute it.
 
 Rules for every medium:
 - Only colors from `wada.palette.json`. No outside hues, no default grays, no Tailwind
@@ -131,7 +159,9 @@ python3 <skill-dir>/scripts/wada.py lint ./site ./slides.pptx ./report.docx
 ```
 
 It reads CSS, HTML, JS/TS, SVG, JSON and the XML inside .pptx/.docx/.xlsx files and lists
-any color that is not on the plate, with the nearest allowed color. Fix every line it
+any color that is not on the plate, with the nearest allowed color. In CSS, HTML and SVG
+it also checks every rule or inline style that sets both a text color and a background
+(including through `var(--...)`) and lists pairs below 4.5:1. Fix every line it
 reports (or explain why one is intentional, such as a third-party logo), then run it again.
 
 ## Recoloring files the user already has

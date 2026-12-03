@@ -15,6 +15,7 @@
    | `--primary` | `--wada-primary` |
    | `--primary-foreground` | `--wada-on-primary` |
    | `--accent`, `--secondary` | `--wada-accent` |
+   | `--accent-foreground`, `--secondary-foreground` | `--wada-on-accent` |
    | `--border`, `--input` | `--wada-border` |
    | `--ring` | `--wada-primary` |
 
@@ -23,5 +24,5 @@
 4. Layout guidance: large calm areas in background/surface, text in text/muted_text,
    primary on one button or link style per screen, accent for small highlights (badges,
    underlines, icons). Plate colors can fill full-bleed sections (hero, footer) when the
-   text on them passes 4.5:1; check with the `contrast` numbers or pick `on_primary`.
+   text comes from `text_on[that color]`: `ink` for body, `headline` for large type.
 5. Run `wada.py lint src/` (or the project folder) before finishing.

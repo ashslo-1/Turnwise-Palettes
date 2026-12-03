@@ -43,9 +43,15 @@ It needs Python 3 and nothing else.
 1. Describe the mood or the business, or give your brand colors. Claude shows you three
    palettes from the book, painted into rooms.
 2. Pick one. Claude saves it to `wada.palette.json` in your project.
-3. Every site, deck, ad, doc and video Claude makes after that reads the file. Text and
-   button colors are adjusted so they stay readable.
-4. Claude checks its files for colors that aren't on the palette and fixes them.
+3. The file stores the palette as roles (background, surface, text, accent and so on),
+   not just a list of colors, plus a recipe for common components. Every site, deck, ad,
+   doc and video Claude makes after that reads it, so even new parts Claude invents
+   use the same roles.
+   Every Wada color stays usable exactly as printed. When text sits on a color, Claude
+   picks a readable text color for it (a dark or light ink tinted from the palette, or
+   another Wada color for big headlines) instead of avoiding that color.
+4. Claude checks its files for colors that aren't on the palette, and for text that has
+   less than 4.5:1 contrast with its background, and fixes them.
 
 ## Things to ask
 

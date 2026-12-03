@@ -301,6 +301,46 @@ def tags(combo):
 # ----------------------------------------------------------------- role logic
 
 
+def ink_for(fill: str, plate: list[str], target: float = 7.0) -> str:
+    """Body-text color for any fill: a near-black or near-white tinted with the plate's own
+    darkest or lightest color, pushed until it reads (7:1 aimed, 4.5:1 guaranteed)."""
+    d = min(plate, key=lambda h: lch(h)[0])
+    l = max(plate, key=lambda h: lch(h)[0])
+    dark = mix_toward(d, min(lch(d)[0], 0.22), 0.7)
+    light = mix_toward(l, max(lch(l)[0], 0.97), 0.4)
+    ink = dark if contrast(dark, fill) >= contrast(light, fill) else light
+    for t in (target, 4.5):  # keep the plate tint when 7:1 is out of reach
+        pushed = push_for_contrast(ink, fill, t)
+        if pushed not in ("#ffffff", "#111111") or t == 4.5:
+            ink = pushed
+            break
+    if contrast(ink, fill) < 4.5:
+        ink = max(("#ffffff", "#000000"), key=lambda c: contrast(c, fill))
+    return ink
+
+
+def text_on(fill: str, plate: list[str]):
+    """What text may go on a fill. Nothing is forbidden: every plate color gets readable
+    ink, and every other plate color can be a headline, as printed when it already reads
+    at 3:1, otherwise shifted in lightness (same hue) only as far as needed."""
+    heads = []
+    for h in sorted((h for h in plate if h != fill), key=lambda h: -contrast(h, fill)):
+        r = contrast(h, fill)
+        if r >= 3.0:
+            heads.append({"color": h, "as_printed": True, "ratio": round(r, 2)})
+        else:
+            sh = push_for_contrast(h, fill, 3.0)
+            heads.append({"color": sh, "as_printed": False, "from": h,
+                          "ratio": round(contrast(sh, fill), 2)})
+    small = []
+    for x in heads:
+        src = x.get("from", x["color"])
+        c = push_for_contrast(src, fill, 4.5)
+        if contrast(c, fill) >= 4.5:
+            small.append({"color": c, "as_printed": c == src, "from": src})
+    return {"ink": ink_for(fill, plate), "headline": heads, "small_colored_text": small}
+
+
 def build_roles(combo, mode="light"):
     """Assign UI / design roles. Plate colors are used as-is wherever they work;
     derived neutrals are the plate's own lightest/darkest colors pushed in OKLab."""
@@ -315,42 +355,72 @@ def build_roles(combo, mode="light"):
         bg = lightest if lch(lightest)[0] >= 0.92 else mix_toward(lightest, 0.96, 0.35)
         surface = mix_toward(bg, max(0.0, lch(bg)[0] - 0.035))
         text = darkest if lch(darkest)[0] <= 0.3 else mix_toward(darkest, 0.24, 0.6)
-    text = push_for_contrast(text, bg, 7.0)
+    text = push_for_contrast(push_for_contrast(text, bg, 7.0), surface, 7.0)
     muted = mix_toward(text, (lch(text)[0] + lch(bg)[0]) / 2, 0.7)
-    muted = push_for_contrast(muted, bg, 4.5)
+    muted = push_for_contrast(push_for_contrast(muted, bg, 4.5), surface, 4.5)
     border = mix_toward(bg, lch(bg)[0] + (0.1 if mode == "dark" else -0.1), 1.5)
 
     # Brand colors: plate colors ranked by chroma, excluding the ones used as bg/text.
     pool = [h for h in hx if h not in (bg, text)] or hx
     pool = sorted(pool, key=lambda h: -lch(h)[1])
-    # Prefer the most saturated color that is already legible on the background;
-    # otherwise the one that needs the smallest adjustment.
+    # Wada colors are never altered as fills. Prefer the most saturated color that already
+    # stands out from the background for the main button; readability comes from the ink
+    # chosen for the text on it, never from changing the color.
     ready = [h for h in pool if contrast(h, bg) >= 3.0 and lch(h)[1] > 0.04]
-    if ready:
-        primary_src = ready[0]
-    else:
-        primary_src = min(pool[:3], key=lambda h: delta_e(h, push_for_contrast(h, bg, 3.0)))
-    pool = [primary_src] + [h for h in pool if h != primary_src]
-    primary = push_for_contrast(primary_src, bg, 3.0)
+    ready = ready or [h for h in pool if contrast(h, bg) >= 3.0]
+    primary = ready[0] if ready else max(pool, key=lambda h: contrast(h, bg))
+    pool = [primary] + [h for h in pool if h != primary]
     accent_src = pool[1] if len(pool) > 1 else pool[0]
-    on_primary = max((bg, text, "#ffffff", "#111111"), key=lambda c: contrast(c, primary))
-    if contrast(on_primary, primary) < 4.5:
-        # Mid-tone primary: move it away from the label color until both pass.
-        on_primary = "#ffffff" if contrast("#ffffff", primary) >= contrast("#111111", primary) else "#111111"
-        L, a, b = rgb_to_oklab(hex_to_rgb(primary))
-        step = -0.01 if on_primary == "#ffffff" else 0.01
-        while contrast(on_primary, primary) < 4.5 and 0 < L < 1:
-            L += step
-            primary = rgb_to_hex(oklab_to_rgb((L, a, b)))
+    on_primary = ink_for(primary, hx)
+    on_accent = ink_for(accent_src, hx)
+    # Accent used as text (links, labels, eyebrows) must still read at 4.5:1.
+    accent_text = push_for_contrast(push_for_contrast(accent_src, bg, 4.5), surface, 4.5)
     roles = {
         "background": bg, "surface": surface, "text": text, "muted_text": muted,
         "border": border, "primary": primary, "on_primary": on_primary,
-        "accent": accent_src, "cta": primary, "on_cta": on_primary,
+        "accent": accent_src, "on_accent": on_accent, "accent_text": accent_text,
+        "cta": primary, "on_cta": on_primary,
     }
     notes = []
-    if primary != primary_src:
-        notes.append(f"primary adjusted {primary_src} -> {primary} to reach 3:1 on background")
     return roles, notes
+
+
+# Text-on-fill pairs every design must respect. min is the WCAG AA ratio for body text.
+PAIRS = [
+    ("text", "background"), ("text", "surface"),
+    ("muted_text", "background"), ("muted_text", "surface"),
+    ("accent_text", "background"), ("accent_text", "surface"),
+    ("on_primary", "primary"), ("on_cta", "cta"), ("on_accent", "accent"),
+]
+
+# How to color a component the palette doesn't mention. An agent inventing a new
+# component picks the closest entry here instead of picking colors.
+COMPONENTS = {
+    "page": {"fill": "background", "text": "text"},
+    "card / panel / modal / popover / dropdown / sidebar": {"fill": "surface", "text": "text", "border": "border"},
+    "secondary text / captions / timestamps / placeholders": {"text": "muted_text"},
+    "input / select / textarea": {"fill": "background", "text": "text", "border": "border", "focus": "primary"},
+    "primary button / main CTA (one per view)": {"fill": "primary", "text": "on_primary"},
+    "secondary button": {"fill": "surface", "text": "text", "border": "border"},
+    "link / eyebrow label / small highlight text": {"text": "accent_text"},
+    "badge / tag / chip / highlight block": {"fill": "accent", "text": "on_accent"},
+    "table header": {"fill": "surface", "text": "text", "border": "border"},
+    "nav bar / footer / hero band": {"fill": "surface or primary", "text": "text or on_primary"},
+    "divider / outline": {"border": "border"},
+    "disabled": {"fill": "surface", "text": "muted_text"},
+    "toast / tooltip": {"fill": "text", "text": "background"},
+}
+
+
+def text_pairs(roles):
+    out = []
+    for fg, bg in PAIRS:
+        if fg in roles and bg in roles:
+            r = contrast(roles[fg], roles[bg])
+            out.append({"text": fg, "on": bg, "ratio": round(r, 2),
+                        "ok_for": "all text" if r >= 4.5 else "large text only (18px+ or 14px bold)"
+                        if r >= 3 else "use text_on[fill].ink for the text"})
+    return out
 
 
 def chart_series(combo, roles):
@@ -416,11 +486,22 @@ def build_palette(cid: int, mode: str = "light", brand: str | None = None):
         "chart": series,
         "proportions": {"background_and_surface": 60, "text_and_secondary": 30, "accent": 10},
         "contrast": checks,
+        "text_on": {c["hex"]: {"name": c["name"], **text_on(c["hex"], [x["hex"] for x in combo])}
+                    for c in combo} | {
+            roles["background"]: {"name": "background", **text_on(roles["background"], [x["hex"] for x in combo])},
+            roles["surface"]: {"name": "surface", **text_on(roles["surface"], [x["hex"] for x in combo])}},
+        "pairs": text_pairs(roles),
+        "components": COMPONENTS,
         "rules": [
             "Use only colors in plate, roles, roles_" + other + " and chart.",
             "One accent color per view. Primary is for the single most important action.",
             "No gradients between plate colors unless asked. No outside hues.",
             "Keep roughly 60 / 30 / 10: background, text and secondary, accent.",
+            "Color by role, not by swatch: every fill and text color comes from roles.",
+            "Every plate color may be used, exactly as printed, for any fill, shape or field.",
+            "Text on any fill comes from text_on[fill]: ink for body text, headline for large "
+            "type, small_colored_text for colored labels and links.",
+            "A component not listed under components takes the nearest listed one's roles.",
         ],
         "notes": notes,
         "credit": CREDIT.format(id=cid),
@@ -442,6 +523,12 @@ def ex_css(p):
     out = [f"/* {p['credit']} */", ":root {"]
     out += [f"  --wada-{k.replace('_', '-')}: {v};" for k, v in r.items()]
     out += [f"  --wada-plate-{i + 1}: {c['hex']};" for i, c in enumerate(p["plate"])]
+    for i, c in enumerate(p["plate"]):
+        rule = p.get("text_on", {}).get(c["hex"])
+        if rule:
+            out.append(f"  --wada-plate-{i + 1}-ink: {rule['ink']};")
+            if rule["headline"]:
+                out.append(f"  --wada-plate-{i + 1}-headline: {rule['headline'][0]['color']};")
     out += [f"  --wada-chart-{i + 1}: {h};" for i, h in enumerate(p["chart"])]
     out.append("}")
     other = "roles_dark" if "roles_dark" in p else "roles_light"
@@ -617,34 +704,103 @@ def nearest(allowed, h):
     return near, delta_e(near, h)
 
 
+VAR_DEF_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;}{]+)")
+BLOCK_RE = re.compile(r"([^{}]*)\{([^{}]*)\}")
+STYLE_ATTR_RE = re.compile(r'style\s*=\s*"([^"]*)"')
+DECL_RE = re.compile(r"(?:^|;)\s*(color|background-color|background)\s*:\s*([^;]+)", re.I)
+
+
+def _resolve(value, variables, depth=0):
+    value = value.strip().lower()
+    m = re.fullmatch(r"var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)", value)
+    if m and depth < 5:
+        if m.group(1) in variables:
+            return _resolve(variables[m.group(1)], variables, depth + 1)
+        return _resolve(m.group(2), variables, depth + 1) if m.group(2) else None
+    m = HEX_RE.fullmatch(value)
+    if m:
+        h = value
+        return "#" + "".join(ch * 2 for ch in h[1:]) if len(h) == 4 else h
+    m = RGB_RE.match(value)
+    if m and "rgba" not in value:
+        return rgb_to_hex(tuple(int(v) for v in m.groups()))
+    named = {"white": "#ffffff", "black": "#000000"}
+    return named.get(value)
+
+
+def contrast_issues(path: Path, palette, minimum=4.5):
+    """Find CSS rules / inline styles that set both a text color and a background
+    color, and report pairs below the minimum ratio."""
+    if path.suffix.lower() not in {".css", ".scss", ".html", ".htm", ".svg", ".vue", ".svelte"}:
+        return []
+    try:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return []
+    variables = {}
+    for k, v in palette.get("roles", {}).items():
+        variables[f"--wada-{k.replace('_', '-')}"] = v
+        variables[f"--color-{k.replace('_', '-')}"] = v
+    for m in VAR_DEF_RE.finditer(text):
+        variables.setdefault(m.group(1), m.group(2))
+    blocks = [(m.group(1).strip().split("\n")[-1][:60], m.group(2), text[: m.start()].count("\n") + 1)
+              for m in BLOCK_RE.finditer(text)]
+    blocks += [("style=", m.group(1), text[: m.start()].count("\n") + 1)
+               for m in STYLE_ATTR_RE.finditer(text)]
+    issues = []
+    for selector, body, line in blocks:
+        decl = {k.lower(): v for k, v in DECL_RE.findall(body)}
+        fg = _resolve(decl["color"], variables) if "color" in decl else None
+        bgv = decl.get("background-color") or decl.get("background")
+        bg = _resolve(bgv, variables) if bgv else None
+        if fg and bg:
+            r = contrast(fg, bg)
+            if r < minimum:
+                issues.append((f"{path}:{line}", selector or "(rule)", fg, bg, r))
+    return issues
+
+
 def cmd_lint(a):
     p = read_palette(a.palette)
     allowed = allowed_colors(p, a.allow_neutrals)
     found: dict[str, list[str]] = {}
+    low = []
     for f in walk(a.paths):
         for where, h in iter_colors(f):
             if h in allowed:
                 continue
             found.setdefault(h, []).append(where)
+        low += contrast_issues(f, p, a.min_contrast)
     bad = []
     for h, wheres in found.items():
         near, d = nearest(allowed, h)
         if d > a.tolerance:
             bad.append((len(wheres), h, near, d, wheres))
-    if not bad:
-        print(f"OK: every color found is on plate {p['combination']}.")
+    if not bad and not low:
+        print(f"OK: every color found is on plate {p['combination']}, and every text/background "
+              f"pair checked reaches {a.min_contrast}:1.")
         return 0
-    bad.sort(key=lambda x: -x[0])
-    total = sum(x[0] for x in bad)
-    print(f"{len(bad)} off-plate color(s), {total} use(s) (plate {p['combination']}):")
-    for n, h, near, d, wheres in bad[: a.max]:
-        uniq = list(dict.fromkeys(wheres))
-        shown = ", ".join(uniq[:3]) + (f" +{len(uniq) - 3} more" if len(uniq) > 3 else "")
-        print(f"  {h}  x{n:<3} -> {near}   {shown}")
-    if len(bad) > a.max:
-        print(f"  ... and {len(bad) - a.max} more colors (use --max to see more)")
-    if any(str(w).split(":")[0].endswith((".pptx", ".docx", ".xlsx")) for x in bad for w in x[4]):
-        print("\nOffice files: `wada.py apply <file>` rewrites the theme and remaps these colors.")
+    if bad:
+        bad.sort(key=lambda x: -x[0])
+        total = sum(x[0] for x in bad)
+        print(f"{len(bad)} off-plate color(s), {total} use(s) (plate {p['combination']}):")
+        for n, h, near, d, wheres in bad[: a.max]:
+            uniq = list(dict.fromkeys(wheres))
+            shown = ", ".join(uniq[:3]) + (f" +{len(uniq) - 3} more" if len(uniq) > 3 else "")
+            print(f"  {h}  x{n:<3} -> {near}   {shown}")
+        if len(bad) > a.max:
+            print(f"  ... and {len(bad) - a.max} more colors (use --max to see more)")
+        if any(str(w).split(":")[0].endswith((".pptx", ".docx", ".xlsx")) for x in bad for w in x[4]):
+            print("\nOffice files: `wada.py apply <file>` rewrites the theme and remaps these colors.")
+    if low:
+        if bad:
+            print()
+        print(f"{len(low)} text/background pair(s) below {a.min_contrast}:1. Keep the fill and "
+              "change the text: use text_on[<fill>] in the palette file (ink for body text, "
+              "headline for large type):")
+        for where, sel, fg, bg, r in low[: a.max]:
+            fix = p.get("text_on", {}).get(bg, {}).get("ink") or ""
+            print(f"  {where}  {sel}  text {fg} on {bg} = {r:.2f}:1" + (f"  -> ink {fix}" if fix else ""))
     return 1
 
 
@@ -982,6 +1138,8 @@ def main(argv=None):
     t.add_argument("--palette")
     t.add_argument("--tolerance", type=float, default=2.0, help="OKLab dE x100 treated as a match")
     t.add_argument("--max", type=int, default=15, help="colors to list")
+    t.add_argument("--min-contrast", type=float, default=4.5,
+                   help="minimum text/background ratio for CSS/HTML/SVG pairs (WCAG AA = 4.5)")
     t.add_argument("--allow-neutrals", action="store_true", help="allow pure white/black")
     t.set_defaults(fn=cmd_lint)
 
