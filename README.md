@@ -47,6 +47,9 @@ It needs Python 3 and nothing else.
    not just a list of colors, plus a recipe for common components. Every site, deck, ad,
    doc and video Claude makes after that reads it, so even new parts Claude invents
    use the same roles.
+   Every Wada color stays usable exactly as printed. When text sits on a color, Claude
+   picks a readable text color for it (a dark or light ink tinted from the palette, or
+   another Wada color for big headlines) instead of avoiding that color.
 4. Claude checks its files for colors that aren't on the palette, and for text that has
    less than 4.5:1 contrast with its background, and fixes them.
 

@@ -6,8 +6,9 @@ Read `roles`, `plate` and `chart` from `wada.palette.json` (`wada.py export json
 
 - **Background:** one plate color as a full field. Pick the plate color that suits the
   product photo, or `roles.background` for a quiet ad.
-- **Headline:** `roles.text` on light fields, `roles_dark.text` on dark ones. Must reach
-  4.5:1 against the field; if not, put it on a `roles.surface` panel.
+- **Text:** from `text_on[field]` in `wada.palette.json`. Body copy uses `ink`. The
+  headline can use a `headline` color (prefer `as_printed: true` entries) for a
+  two-Wada-color look. Every field color has both, so any plate color can be the field.
 - **CTA button:** `roles.cta` fill with `roles.on_cta` text. The CTA is the only element in
   that color.
 - **Accent:** `roles.accent` for one shape, sticker, price tag or underline.

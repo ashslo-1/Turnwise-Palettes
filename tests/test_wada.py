@@ -36,7 +36,20 @@ class RolesTest(unittest.TestCase):
                 with self.subTest(cid=cid, mode=mode):
                     self.assertGreaterEqual(wada.contrast(r["text"], r["background"]), 7.0)
                     self.assertGreaterEqual(wada.contrast(r["muted_text"], r["background"]), 4.5)
-                    self.assertGreaterEqual(wada.contrast(r["primary"], r["background"]), 3.0)
+                    # Wada colors are used exactly as printed: primary and accent are plate colors.
+                    plate = {c["hex"] for c in p["plate"]}
+                    self.assertIn(r["primary"], plate)
+                    self.assertIn(r["accent"], plate)
+                    self.assertGreaterEqual(wada.contrast(r["on_accent"], r["accent"]), 4.5)
+                    # Nothing is forbidden: every plate color has readable ink, and every
+                    # other plate color is offered as a headline color on it.
+                    for fill, rule in p["text_on"].items():
+                        self.assertGreaterEqual(wada.contrast(rule["ink"], fill), 4.5, fill)
+                        for h in rule["headline"]:
+                            self.assertGreaterEqual(h["ratio"], 3.0, (fill, h))
+                    for c in p["plate"]:
+                        self.assertIn(c["hex"], p["text_on"])
+                        self.assertEqual(len(p["text_on"][c["hex"]]["headline"]), len(plate) - 1)
                     self.assertGreaterEqual(wada.contrast(r["on_primary"], r["primary"]), 4.5)
                     for fg in ("text", "muted_text", "accent_text"):
                         for bg in ("background", "surface"):
@@ -78,6 +91,14 @@ class CliTest(unittest.TestCase):
         p = json.loads(Path(out).read_text())
         self.assertEqual(p["roles"]["primary"], "#2a9d8f")
         self.assertEqual(p["brand"], "#2a9d8f")
+
+    def test_every_palette_is_suggestible(self):
+        """Readability must never filter palettes out of suggestions."""
+        seen = set()
+        for words in ("", "warm", "cool", "bold", "muted", "dark", "light", "pastel"):
+            rc, out = run("find", words, "--n", "348", "--json")
+            seen |= {r["combination"] for r in json.loads(out)}
+        self.assertEqual(seen, set(range(1, 349)))
 
     def test_palette_has_role_pairs_and_component_recipes(self):
         p = json.loads(Path(self.pal).read_text())

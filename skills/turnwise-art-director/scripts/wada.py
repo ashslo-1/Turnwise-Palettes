@@ -301,6 +301,46 @@ def tags(combo):
 # ----------------------------------------------------------------- role logic
 
 
+def ink_for(fill: str, plate: list[str], target: float = 7.0) -> str:
+    """Body-text color for any fill: a near-black or near-white tinted with the plate's own
+    darkest or lightest color, pushed until it reads (7:1 aimed, 4.5:1 guaranteed)."""
+    d = min(plate, key=lambda h: lch(h)[0])
+    l = max(plate, key=lambda h: lch(h)[0])
+    dark = mix_toward(d, min(lch(d)[0], 0.22), 0.7)
+    light = mix_toward(l, max(lch(l)[0], 0.97), 0.4)
+    ink = dark if contrast(dark, fill) >= contrast(light, fill) else light
+    for t in (target, 4.5):  # keep the plate tint when 7:1 is out of reach
+        pushed = push_for_contrast(ink, fill, t)
+        if pushed not in ("#ffffff", "#111111") or t == 4.5:
+            ink = pushed
+            break
+    if contrast(ink, fill) < 4.5:
+        ink = max(("#ffffff", "#000000"), key=lambda c: contrast(c, fill))
+    return ink
+
+
+def text_on(fill: str, plate: list[str]):
+    """What text may go on a fill. Nothing is forbidden: every plate color gets readable
+    ink, and every other plate color can be a headline, as printed when it already reads
+    at 3:1, otherwise shifted in lightness (same hue) only as far as needed."""
+    heads = []
+    for h in sorted((h for h in plate if h != fill), key=lambda h: -contrast(h, fill)):
+        r = contrast(h, fill)
+        if r >= 3.0:
+            heads.append({"color": h, "as_printed": True, "ratio": round(r, 2)})
+        else:
+            sh = push_for_contrast(h, fill, 3.0)
+            heads.append({"color": sh, "as_printed": False, "from": h,
+                          "ratio": round(contrast(sh, fill), 2)})
+    small = []
+    for x in heads:
+        src = x.get("from", x["color"])
+        c = push_for_contrast(src, fill, 4.5)
+        if contrast(c, fill) >= 4.5:
+            small.append({"color": c, "as_printed": c == src, "from": src})
+    return {"ink": ink_for(fill, plate), "headline": heads, "small_colored_text": small}
+
+
 def build_roles(combo, mode="light"):
     """Assign UI / design roles. Plate colors are used as-is wherever they work;
     derived neutrals are the plate's own lightest/darkest colors pushed in OKLab."""
@@ -323,26 +363,16 @@ def build_roles(combo, mode="light"):
     # Brand colors: plate colors ranked by chroma, excluding the ones used as bg/text.
     pool = [h for h in hx if h not in (bg, text)] or hx
     pool = sorted(pool, key=lambda h: -lch(h)[1])
-    # Prefer the most saturated color that is already legible on the background;
-    # otherwise the one that needs the smallest adjustment.
+    # Wada colors are never altered as fills. Prefer the most saturated color that already
+    # stands out from the background for the main button; readability comes from the ink
+    # chosen for the text on it, never from changing the color.
     ready = [h for h in pool if contrast(h, bg) >= 3.0 and lch(h)[1] > 0.04]
-    if ready:
-        primary_src = ready[0]
-    else:
-        primary_src = min(pool[:3], key=lambda h: delta_e(h, push_for_contrast(h, bg, 3.0)))
-    pool = [primary_src] + [h for h in pool if h != primary_src]
-    primary = push_for_contrast(primary_src, bg, 3.0)
+    ready = ready or [h for h in pool if contrast(h, bg) >= 3.0]
+    primary = ready[0] if ready else max(pool, key=lambda h: contrast(h, bg))
+    pool = [primary] + [h for h in pool if h != primary]
     accent_src = pool[1] if len(pool) > 1 else pool[0]
-    on_primary = max((bg, text, "#ffffff", "#111111"), key=lambda c: contrast(c, primary))
-    if contrast(on_primary, primary) < 4.5:
-        # Mid-tone primary: move it away from the label color until both pass.
-        on_primary = "#ffffff" if contrast("#ffffff", primary) >= contrast("#111111", primary) else "#111111"
-        L, a, b = rgb_to_oklab(hex_to_rgb(primary))
-        step = -0.01 if on_primary == "#ffffff" else 0.01
-        while contrast(on_primary, primary) < 4.5 and 0 < L < 1:
-            L += step
-            primary = rgb_to_hex(oklab_to_rgb((L, a, b)))
-    on_accent = max((bg, text, "#ffffff", "#111111"), key=lambda c: contrast(c, accent_src))
+    on_primary = ink_for(primary, hx)
+    on_accent = ink_for(accent_src, hx)
     # Accent used as text (links, labels, eyebrows) must still read at 4.5:1.
     accent_text = push_for_contrast(push_for_contrast(accent_src, bg, 4.5), surface, 4.5)
     roles = {
@@ -352,8 +382,6 @@ def build_roles(combo, mode="light"):
         "cta": primary, "on_cta": on_primary,
     }
     notes = []
-    if primary != primary_src:
-        notes.append(f"primary adjusted {primary_src} -> {primary} to reach 3:1 on background")
     return roles, notes
 
 
@@ -391,7 +419,7 @@ def text_pairs(roles):
             r = contrast(roles[fg], roles[bg])
             out.append({"text": fg, "on": bg, "ratio": round(r, 2),
                         "ok_for": "all text" if r >= 4.5 else "large text only (18px+ or 14px bold)"
-                        if r >= 3 else "decoration only, no text"})
+                        if r >= 3 else "use text_on[fill].ink for the text"})
     return out
 
 
@@ -458,6 +486,10 @@ def build_palette(cid: int, mode: str = "light", brand: str | None = None):
         "chart": series,
         "proportions": {"background_and_surface": 60, "text_and_secondary": 30, "accent": 10},
         "contrast": checks,
+        "text_on": {c["hex"]: {"name": c["name"], **text_on(c["hex"], [x["hex"] for x in combo])}
+                    for c in combo} | {
+            roles["background"]: {"name": "background", **text_on(roles["background"], [x["hex"] for x in combo])},
+            roles["surface"]: {"name": "surface", **text_on(roles["surface"], [x["hex"] for x in combo])}},
         "pairs": text_pairs(roles),
         "components": COMPONENTS,
         "rules": [
@@ -466,7 +498,9 @@ def build_palette(cid: int, mode: str = "light", brand: str | None = None):
             "No gradients between plate colors unless asked. No outside hues.",
             "Keep roughly 60 / 30 / 10: background, text and secondary, accent.",
             "Color by role, not by swatch: every fill and text color comes from roles.",
-            "Text only in the pairs listed under pairs marked 'all text' (4.5:1 or better).",
+            "Every plate color may be used, exactly as printed, for any fill, shape or field.",
+            "Text on any fill comes from text_on[fill]: ink for body text, headline for large "
+            "type, small_colored_text for colored labels and links.",
             "A component not listed under components takes the nearest listed one's roles.",
         ],
         "notes": notes,
@@ -489,6 +523,12 @@ def ex_css(p):
     out = [f"/* {p['credit']} */", ":root {"]
     out += [f"  --wada-{k.replace('_', '-')}: {v};" for k, v in r.items()]
     out += [f"  --wada-plate-{i + 1}: {c['hex']};" for i, c in enumerate(p["plate"])]
+    for i, c in enumerate(p["plate"]):
+        rule = p.get("text_on", {}).get(c["hex"])
+        if rule:
+            out.append(f"  --wada-plate-{i + 1}-ink: {rule['ink']};")
+            if rule["headline"]:
+                out.append(f"  --wada-plate-{i + 1}-headline: {rule['headline'][0]['color']};")
     out += [f"  --wada-chart-{i + 1}: {h};" for i, h in enumerate(p["chart"])]
     out.append("}")
     other = "roles_dark" if "roles_dark" in p else "roles_light"
@@ -755,10 +795,12 @@ def cmd_lint(a):
     if low:
         if bad:
             print()
-        print(f"{len(low)} text/background pair(s) below {a.min_contrast}:1. Use a role pair from "
-              "`pairs` in the palette file (text on background, on_primary on primary ...):")
+        print(f"{len(low)} text/background pair(s) below {a.min_contrast}:1. Keep the fill and "
+              "change the text: use text_on[<fill>] in the palette file (ink for body text, "
+              "headline for large type):")
         for where, sel, fg, bg, r in low[: a.max]:
-            print(f"  {where}  {sel}  text {fg} on {bg} = {r:.2f}:1")
+            fix = p.get("text_on", {}).get(bg, {}).get("ink") or ""
+            print(f"  {where}  {sel}  text {fg} on {bg} = {r:.2f}:1" + (f"  -> ink {fix}" if fix else ""))
     return 1
 
 

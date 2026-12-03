@@ -72,12 +72,12 @@
     "muted_text": "#536977",
     "border": "#dcd0b7",
     "primary": "#ae5224",
-    "on_primary": "#ffffff",
+    "on_primary": "#fef4e1",
     "accent": "#064f6e",
-    "on_accent": "#ffffff",
+    "on_accent": "#fef4e1",
     "accent_text": "#064f6e",
     "cta": "#ae5224",
-    "on_cta": "#ffffff"
+    "on_cta": "#fef4e1"
   },
   "roles_dark": {
     "background": "#001929",
@@ -86,12 +86,12 @@
     "muted_text": "#928c80",
     "border": "#00324d",
     "primary": "#ae5224",
-    "on_primary": "#ffffff",
+    "on_primary": "#fef4e1",
     "accent": "#064f6e",
-    "on_accent": "#ffffff",
+    "on_accent": "#fef4e1",
     "accent_text": "#5895b8",
     "cta": "#ae5224",
-    "on_cta": "#ffffff"
+    "on_cta": "#fef4e1"
   },
   "chart": [
     "#ae5224",
@@ -108,7 +108,265 @@
     "text_on_background": 14.49,
     "muted_on_background": 5.11,
     "primary_on_background": 4.63,
-    "on_primary": 5.21
+    "on_primary": 4.77
+  },
+  "text_on": {
+    "#ae5224": {
+      "name": "Burnt Sienna",
+      "ink": "#fef4e1",
+      "headline": [
+        {
+          "color": "#ebd3a2",
+          "as_printed": true,
+          "ratio": 3.56
+        },
+        {
+          "color": "#8fcff3",
+          "as_printed": false,
+          "from": "#064f6e",
+          "ratio": 3.07
+        },
+        {
+          "color": "#d1c7a3",
+          "as_printed": false,
+          "from": "#635a3a",
+          "ratio": 3.08
+        }
+      ],
+      "small_colored_text": [
+        {
+          "color": "#fff1bf",
+          "as_printed": false,
+          "from": "#ebd3a2"
+        },
+        {
+          "color": "#b9faff",
+          "as_printed": false,
+          "from": "#064f6e"
+        },
+        {
+          "color": "#fcf1cd",
+          "as_printed": false,
+          "from": "#635a3a"
+        }
+      ]
+    },
+    "#ebd3a2": {
+      "name": "Ivory Buff",
+      "ink": "#001e31",
+      "headline": [
+        {
+          "color": "#064f6e",
+          "as_printed": true,
+          "ratio": 6.11
+        },
+        {
+          "color": "#635a3a",
+          "as_printed": true,
+          "ratio": 4.71
+        },
+        {
+          "color": "#ae5224",
+          "as_printed": true,
+          "ratio": 3.56
+        }
+      ],
+      "small_colored_text": [
+        {
+          "color": "#064f6e",
+          "as_printed": true,
+          "from": "#064f6e"
+        },
+        {
+          "color": "#635a3a",
+          "as_printed": true,
+          "from": "#635a3a"
+        },
+        {
+          "color": "#9a400c",
+          "as_printed": false,
+          "from": "#ae5224"
+        }
+      ]
+    },
+    "#635a3a": {
+      "name": "Deep Grayish Olive",
+      "ink": "#fef4e1",
+      "headline": [
+        {
+          "color": "#ebd3a2",
+          "as_printed": true,
+          "ratio": 4.71
+        },
+        {
+          "color": "#f59266",
+          "as_printed": false,
+          "from": "#ae5224",
+          "ratio": 3.01
+        },
+        {
+          "color": "#76b5d8",
+          "as_printed": false,
+          "from": "#064f6e",
+          "ratio": 3.07
+        }
+      ],
+      "small_colored_text": [
+        {
+          "color": "#ebd3a2",
+          "as_printed": true,
+          "from": "#ebd3a2"
+        },
+        {
+          "color": "#ffc698",
+          "as_printed": false,
+          "from": "#ae5224"
+        },
+        {
+          "color": "#9cdcff",
+          "as_printed": false,
+          "from": "#064f6e"
+        }
+      ]
+    },
+    "#064f6e": {
+      "name": "Vandar Poel's Blue",
+      "ink": "#fef4e1",
+      "headline": [
+        {
+          "color": "#ebd3a2",
+          "as_printed": true,
+          "ratio": 6.11
+        },
+        {
+          "color": "#dd7d50",
+          "as_printed": false,
+          "from": "#ae5224",
+          "ratio": 3.03
+        },
+        {
+          "color": "#a19876",
+          "as_printed": false,
+          "from": "#635a3a",
+          "ratio": 3.09
+        }
+      ],
+      "small_colored_text": [
+        {
+          "color": "#ebd3a2",
+          "as_printed": true,
+          "from": "#ebd3a2"
+        },
+        {
+          "color": "#ffa275",
+          "as_printed": false,
+          "from": "#ae5224"
+        },
+        {
+          "color": "#c4ba97",
+          "as_printed": false,
+          "from": "#635a3a"
+        }
+      ]
+    },
+    "#f9f1e0": {
+      "name": "background",
+      "ink": "#001e31",
+      "headline": [
+        {
+          "color": "#064f6e",
+          "as_printed": true,
+          "ratio": 7.95
+        },
+        {
+          "color": "#635a3a",
+          "as_printed": true,
+          "ratio": 6.12
+        },
+        {
+          "color": "#ae5224",
+          "as_printed": true,
+          "ratio": 4.63
+        },
+        {
+          "color": "#9e8859",
+          "as_printed": false,
+          "from": "#ebd3a2",
+          "ratio": 3.05
+        }
+      ],
+      "small_colored_text": [
+        {
+          "color": "#064f6e",
+          "as_printed": true,
+          "from": "#064f6e"
+        },
+        {
+          "color": "#635a3a",
+          "as_printed": true,
+          "from": "#635a3a"
+        },
+        {
+          "color": "#ae5224",
+          "as_printed": true,
+          "from": "#ae5224"
+        },
+        {
+          "color": "#806a3c",
+          "as_printed": false,
+          "from": "#ebd3a2"
+        }
+      ]
+    },
+    "#ede5d5": {
+      "name": "surface",
+      "ink": "#001e31",
+      "headline": [
+        {
+          "color": "#064f6e",
+          "as_printed": true,
+          "ratio": 7.13
+        },
+        {
+          "color": "#635a3a",
+          "as_printed": true,
+          "ratio": 5.49
+        },
+        {
+          "color": "#ae5224",
+          "as_printed": true,
+          "ratio": 4.16
+        },
+        {
+          "color": "#957f50",
+          "as_printed": false,
+          "from": "#ebd3a2",
+          "ratio": 3.09
+        }
+      ],
+      "small_colored_text": [
+        {
+          "color": "#064f6e",
+          "as_printed": true,
+          "from": "#064f6e"
+        },
+        {
+          "color": "#635a3a",
+          "as_printed": true,
+          "from": "#635a3a"
+        },
+        {
+          "color": "#a74c1d",
+          "as_printed": false,
+          "from": "#ae5224"
+        },
+        {
+          "color": "#7a6437",
+          "as_printed": false,
+          "from": "#ebd3a2"
+        }
+      ]
+    }
   },
   "pairs": [
     {
@@ -150,19 +408,19 @@
     {
       "text": "on_primary",
       "on": "primary",
-      "ratio": 5.21,
+      "ratio": 4.77,
       "ok_for": "all text"
     },
     {
       "text": "on_cta",
       "on": "cta",
-      "ratio": 5.21,
+      "ratio": 4.77,
       "ok_for": "all text"
     },
     {
       "text": "on_accent",
       "on": "accent",
-      "ratio": 8.93,
+      "ratio": 8.18,
       "ok_for": "all text"
     }
   ],
@@ -228,7 +486,8 @@
     "No gradients between plate colors unless asked. No outside hues.",
     "Keep roughly 60 / 30 / 10: background, text and secondary, accent.",
     "Color by role, not by swatch: every fill and text color comes from roles.",
-    "Text only in the pairs listed under pairs marked 'all text' (4.5:1 or better).",
+    "Every plate color may be used, exactly as printed, for any fill, shape or field.",
+    "Text on any fill comes from text_on[fill]: ink for body text, headline for large type, small_colored_text for colored labels and links.",
     "A component not listed under components takes the nearest listed one's roles."
   ],
   "notes": [],
